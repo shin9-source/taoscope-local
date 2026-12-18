@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaoScope Local — Bittensor Subnet Incentive Simulator</title>
+<style>body{font-family:system-ui;margin:0;background:#0b1020;color:#e8ecf8}main{max-width:920px;margin:auto;padding:32px 20px}h1{font-size:42px;margin:0 0 8px}.sub{color:#aab4d4}button{background:#7c5cff;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px;cursor:pointer;margin:6px 6px 6px 0}button.alt{background:#1c2547}.card{background:#141b36;border:1px solid #26305c;border-radius:16px;padding:20px;margin:18px 0}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #26305c;text-align:left}.bar{height:10px;background:#7c5cff;border-radius:5px}.alert{color:#ffb86b}</style></head>
+<body><main><h1>TaoScope Local</h1><p class="sub">Simulate a Bittensor subnet's incentive mechanism locally before you burn TAO on testnet. Detect weight-copying validators and Sybil clusters, measure emission concentration (Gini), no API key.</p>
+<button onclick="run(false)">Run clean simulation</button><button class="alt" onclick="run(true)">Inject copycat + Sybil attack</button>
+<div class="card" id="out">Press a button.</div>
+<p class="sub">Track 2: Tools &amp; Infrastructure — testing frameworks, monitoring, performance evaluation.</p></main>
+<script src="simulator.js"></script><script>
+function run(attack){const r=simulate({...DEMO,rounds:20,copycat:attack,sybil:attack?3:0});const last=r.history[r.history.length-1];
+let h='<h2>After 20 rounds</h2><table><tr><th>Miner</th><th>Emission share</th><th></th><th>Trust</th></tr>';
+for(const[id,v]of Object.entries(last.emission))h+=`<tr><td>${id}</td><td>${(v*100).toFixed(1)}%</td><td style="width:40%"><div class="bar" style="width:${v*300}%"></div></td><td>${last.trust[id]}</td></tr>`;
+h+=`</table><p>Top miner <b>${r.summary.topMiner}</b> · Gini <b>${r.summary.gini}</b></p>`;
+h+=r.alerts.length?r.alerts.map(a=>`<p class="alert">⚠ ${a.type} (${a.severity}) ${a.validators?a.validators.join(' ↔ ')+' cosine '+a.cosine:'count '+a.count}</p>`).join(''):'<p>No anomalies detected.</p>';
+document.getElementById('out').innerHTML=h}run(false);
+</script></body></html>

@@ -1,0 +1,12 @@
+const {simulate,DEMO}=require('./simulator.js');
+const assert=require('assert');
+const clean=simulate({...DEMO,rounds:20});
+assert.strictEqual(clean.history.length,20);
+assert.ok(Math.abs(Object.values(clean.history[19].emission).reduce((a,b)=>a+b,0)-1)<1e-4,'emission sums to 1');
+assert.strictEqual(clean.summary.topMiner,'miner-alpha');
+assert.strictEqual(clean.alerts.filter(a=>a.type==='weight-copying').length,0,'no false copycat in clean run');
+const dirty=simulate({...DEMO,rounds:20,copycat:true,sybil:3});
+assert.ok(dirty.alerts.some(a=>a.type==='weight-copying'&&a.cosine>0.995),'copycat detected');
+assert.ok(dirty.alerts.some(a=>a.type==='sybil-cluster'),'sybil flagged');
+assert.ok(clean.summary.gini>=0&&clean.summary.gini<1);
+console.log('7/7 tests pass', JSON.stringify({clean:clean.summary,alerts:dirty.alerts}));
